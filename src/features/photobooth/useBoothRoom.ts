@@ -4,7 +4,31 @@ import { supabase } from "@/integrations/supabase/client";
 import type { BoothMode } from "@/lib/boothLayout";
 import { sortPeers, type PeerInfo, type PeerStage, type RoomEvent } from "@/lib/booth/roomLogic";
 
-const ICE_SERVERS: RTCIceServer[] = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
+const ICE_SERVERS: RTCIceServer[] = [
+  {
+    urls: "stun:stun.relay.metered.ca:80",
+  },
+  {
+    urls: "turn:global.relay.metered.ca:80",
+    username: "5fc43aa44ce3309c82121be8",
+    credential: "s5e8aGA0LQ+f4Ywu",
+  },
+  {
+    urls: "turn:global.relay.metered.ca:80?transport=tcp",
+    username: "5fc43aa44ce3309c82121be8",
+    credential: "s5e8aGA0LQ+f4Ywu",
+  },
+  {
+    urls: "turn:global.relay.metered.ca:443",
+    username: "5fc43aa44ce3309c82121be8",
+    credential: "s5e8aGA0LQ+f4Ywu",
+  },
+  {
+    urls: "turns:global.relay.metered.ca:443?transport=tcp",
+    username: "5fc43aa44ce3309c82121be8",
+    credential: "s5e8aGA0LQ+f4Ywu",
+  },
+];
 
 type Signal = { to: string; from: string; kind: "offer" | "answer"; sdp: string };
 type Listener = (event: RoomEvent, from: string) => void;
@@ -81,7 +105,7 @@ export function useBoothRoom(opts: {
       const kind = t.receiver.track.kind;
       const track = kind === "video" ? videoTrackRef.current : audioTrackRef.current;
       if (t.direction !== "sendrecv" && t.currentDirection !== "stopped") t.direction = "sendrecv";
-      if (t.sender.track !== track) void t.sender.replaceTrack(track).catch(() => {});
+      if (t.sender.track !== track) void t.sender.replaceTrack(track).catch(() => { });
     }
   }, []);
 
