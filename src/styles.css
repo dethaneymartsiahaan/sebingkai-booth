@@ -1,0 +1,254 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is([data-theme="malam"] *));
+
+:root {
+  --bg-paper: #f6f7f9;
+  --bg-paper-warm: #eceff4;
+  --bg-surface: #ffffff;
+  --bg-darkroom: #0f1720;
+  --bg-darkroom-elevated: #1a2330;
+
+  --ink-primary: #0f1720;
+  --ink-secondary: #5b6573;
+  --ink-on-dark: #eef1f9;
+  --ink-muted-dark: #9aa6c4;
+
+  --accent-vermilion: #2f5bff;
+  --accent-ochre: #e9eeff;
+  --accent-pink: #2f5bff;
+  --accent-sky: #dce6ff;
+  --accent-mint: #dce9e4;
+  --accent-lilac: #e4e0f5;
+
+  --border-ink: rgba(15, 23, 32, 0.14);
+  --border-hairline: rgba(15, 23, 32, 0.1);
+  --shadow-soft: 0 16px 36px -14px rgba(15, 23, 32, 0.14);
+  --on-accent: #ffffff;
+  --accent-on-dark: #9db2ff;
+  --navy: #12152e;
+  --navy-soft: #1e2347;
+  --pink-strong: #2f5bff;
+  color-scheme: light;
+}
+
+/* Mode Malam */
+html[data-theme="malam"] {
+  --bg-paper: #0b1226;
+  --bg-paper-warm: #131b33;
+  --bg-surface: #131b33;
+  --bg-darkroom: #060b1a;
+  --bg-darkroom-elevated: #131b33;
+
+  --ink-primary: #eef1f9;
+  --ink-secondary: #9aa6c4;
+  --ink-on-dark: #eef1f9;
+  --ink-muted-dark: #9aa6c4;
+
+  --accent-vermilion: #5b7cff;
+  --accent-ochre: #1b2547;
+  --accent-pink: #5b7cff;
+  --accent-sky: #1a2a55;
+  --accent-mint: #123036;
+  --accent-lilac: #251f4a;
+
+  --border-ink: rgba(238, 241, 249, 0.16);
+  --border-hairline: rgba(238, 241, 249, 0.1);
+  --shadow-soft: 0 16px 36px -14px rgba(0, 0, 0, 0.55);
+  --on-accent: #ffffff;
+  --accent-on-dark: #b9c8ff;
+  --navy: #1a2448;
+  --navy-soft: #24305a;
+  --pink-strong: #5b7cff;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--bg-paper);
+  --color-paper-warm: var(--bg-paper-warm);
+  --color-surface: var(--bg-surface);
+  --color-darkroom: var(--bg-darkroom);
+  --color-darkroom-elevated: var(--bg-darkroom-elevated);
+
+  --color-ink: var(--ink-primary);
+  --color-ink-soft: var(--ink-secondary);
+  --color-ink-light: var(--ink-on-dark);
+  --color-ink-muted-dark: var(--ink-muted-dark);
+
+  --color-vermilion: var(--accent-vermilion);
+  --color-ochre: var(--accent-ochre);
+  --color-pink-pop: var(--accent-pink);
+  --color-sky-pop: var(--accent-sky);
+  --color-mint-pop: var(--accent-mint);
+  --color-lilac-pop: var(--accent-lilac);
+
+  --color-border-ink: var(--border-ink);
+  --color-hairline: var(--border-hairline);
+  --color-navy: var(--navy);
+  --color-navy-soft: var(--navy-soft);
+  --color-pink-strong: var(--pink-strong);
+  --color-on-accent: var(--on-accent);
+  --color-accent-on-dark: var(--accent-on-dark);
+  --font-geist: "Geist", ui-sans-serif, system-ui, sans-serif;
+
+  --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+}
+
+body {
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Soft editorial shadows (same class names as before) */
+.shadow-brutal,
+.shadow-brutal-sm,
+.shadow-brutal-lg { box-shadow: var(--shadow-soft); }
+.shadow-brutal-light { box-shadow: none; }
+
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.04em; line-height: 1.05; }
+h1 .italic, h1 em { font-style: normal; }
+html[data-theme="malam"] .bg-grid-paper { background-image: linear-gradient(to right, rgba(238,241,249,.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(238,241,249,.05) 1px, transparent 1px); }
+p { line-height: 1.65; }
+.rounded-xl { border-radius: 16px; }
+.rounded-2xl { border-radius: 20px; }
+.rounded-3xl { border-radius: 24px; }
+a.bg-vermilion, button.bg-vermilion { transition: transform .2s, filter .2s; }
+a.bg-vermilion:hover, button.bg-vermilion:hover { transform: translateY(-2px); filter: brightness(.92); }
+
+.bg-grid-paper {
+  background-color: var(--bg-paper);
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 32, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 32, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.film-sprockets {
+  background-image: radial-gradient(circle, var(--bg-paper) 3.5px, transparent 4px);
+  background-size: 22px 22px;
+  background-position: center;
+}
+
+@keyframes shutter-flash {
+  0% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes strip-eject {
+  0% {
+    transform: translateY(-28px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes ticker-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-shutter {
+  animation: shutter-flash 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-strip-eject {
+  animation: strip-eject 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-ticker {
+  animation: ticker-scroll 28s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-ticker {
+    animation: none !important;
+  }
+}
+
+/* Editorial organic-modern: pills, soft cards, sans UI labels */
+.font-mono { font-family: var(--font-sans); }
+[class*="uppercase"][class*="px-"]:not([class*="rounded"]) { border-radius: 9999px; }
+[class*="shadow-brutal"]:not([class*="rounded"]):not([class*="uppercase"]),
+.border.bg-surface:not([class*="rounded"]),
+.border.bg-paper:not([class*="rounded"]),
+.border.bg-darkroom:not([class*="rounded"]) { border-radius: 20px; }
+video, canvas { border-radius: 16px; }
+a:focus-visible, button:focus-visible { outline: 2px solid #2f5bff; outline-offset: 2px; }
+/* Kobalt needs a lighter tint on dark green surfaces for legibility */
+.bg-darkroom .text-vermilion, .bg-darkroom-elevated .text-vermilion, .text-pink-pop { color: #9db2ff; }
+
+/* ---------- Mode Malam: keep text readable on surfaces that stay dark/colored ---------- */
+/* Text on accent (blue) buttons is always white */
+.bg-vermilion.text-paper, .bg-vermilion .text-paper,
+.bg-pink-strong, .bg-navy.text-white { color: var(--on-accent); }
+/* Darkroom panels stay dark in both modes, so their "paper" text must stay light */
+html[data-theme="malam"] .bg-darkroom .text-paper,
+html[data-theme="malam"] .bg-darkroom.text-paper,
+html[data-theme="malam"] .bg-darkroom-elevated .text-paper { color: var(--ink-on-dark); }
+html[data-theme="malam"] .bg-darkroom .text-ochre,
+html[data-theme="malam"] .bg-darkroom.text-ochre { color: var(--accent-on-dark); }
+html[data-theme="malam"] .bg-darkroom .border-ochre { border-color: var(--accent-on-dark); }
+html[data-theme="malam"] .bg-darkroom .border-paper { border-color: rgba(238,241,249,.6); }
+html[data-theme="malam"] .bg-ink .text-ochre, html[data-theme="malam"] .bg-ink.text-ochre { color: #1b2547; }
+html[data-theme="malam"] .bg-ink .text-vermilion { color: #2f5bff; }
+/* Muted/soft text slightly brighter at night */
+html[data-theme="malam"] .text-ink-soft { color: #aeb9d6; }
+html[data-theme="malam"] input::placeholder { color: #7f8bab; }
+html[data-theme="malam"] .bg-surface\/85 { background-color: rgba(19,27,51,.85); }
+
+/* Studio controls follow the existing paper/ink theme. */
+.studio-editor h1, .studio-editor h2, .studio-editor h3 { letter-spacing: 0; }
+.studio-editor input[type="color"] { padding: 2px; color-scheme: light; }
+.studio-editor input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.studio-editor input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 50%; }
+:root { --google-bg: #ffffff; --google-fg: #1f1f1f; --google-border: #747775; }
+html[data-theme="malam"] { --google-bg: #131314; --google-fg: #e3e3e3; --google-border: #8e918f; }
+.google-signin { background: var(--google-bg); color: var(--google-fg); border: 1px solid var(--google-border); }
+.google-signin:hover { background: var(--google-bg); }
+
+/* Booth session: curtain, full-screen flash and the photo printer */
+.booth-curtain-half {
+  background-image: repeating-linear-gradient(90deg, #6d0c20 0, #b71f43 30px, #e84c6e 48px, #b71f43 66px, #6d0c20 96px);
+  box-shadow: inset 0 -80px 120px rgba(40, 0, 10, 0.45);
+  transition: transform 1.5s cubic-bezier(0.7, 0, 0.3, 1);
+}
+@keyframes booth-flash {
+  0% { opacity: 1; }
+  55% { opacity: 0.92; }
+  100% { opacity: 0; }
+}
+.booth-flash { animation: booth-flash 560ms ease-out forwards; }
+@keyframes booth-print {
+  0% { transform: translateY(-101%); }
+  100% { transform: translateY(0); }
+}
+.booth-print { animation: booth-print 2.8s cubic-bezier(0.3, 0.1, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .booth-curtain-half { transition-duration: 1ms; }
+  .booth-flash, .booth-print { animation-duration: 1ms; }
+}
