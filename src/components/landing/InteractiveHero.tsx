@@ -149,18 +149,18 @@ export function InteractiveHero() {
             </div>
           </div>
 
-          <dl className="mt-12 grid grid-cols-3 border border-ink/25 bg-surface shadow-brutal-sm">
-            <div className="border-r border-ink/25 p-3.5 sm:p-4">
-              <dt className="font-mono text-[11px] font-bold uppercase text-ink-soft">Bilik Foto</dt>
-              <dd className="mt-1 font-display text-xl font-bold text-ink sm:text-2xl">Solo, Duo, Squad</dd>
+          <dl className="mt-10 grid grid-cols-3 border border-ink/25 bg-surface shadow-brutal-sm sm:mt-12">
+            <div className="min-w-0 border-r border-ink/25 p-3 sm:p-4">
+              <dt className="font-mono text-[10px] font-bold uppercase text-ink-soft sm:text-[11px]">Bilik Foto</dt>
+              <dd className="mt-1 break-words font-display text-lg font-bold text-ink sm:text-2xl">Solo, Duo, Squad</dd>
             </div>
-            <div className="border-r border-ink/25 p-3.5 sm:p-4">
-              <dt className="font-mono text-[11px] font-bold uppercase text-ink-soft">Galeri Gaya</dt>
-              <dd className="mt-1 font-display text-xl font-bold text-ink sm:text-2xl">Strip Template</dd>
+            <div className="min-w-0 border-r border-ink/25 p-3 sm:p-4">
+              <dt className="font-mono text-[10px] font-bold uppercase text-ink-soft sm:text-[11px]">Galeri Gaya</dt>
+              <dd className="mt-1 break-words font-display text-lg font-bold text-ink sm:text-2xl">Strip Template</dd>
             </div>
-            <div className="p-3.5 sm:p-4">
-              <dt className="font-mono text-[11px] font-bold uppercase text-ink-soft">Biaya &amp; Akun</dt>
-              <dd className="mt-1 font-display text-xl font-bold text-vermilion sm:text-2xl">100% Gratis</dd>
+            <div className="min-w-0 p-3 sm:p-4">
+              <dt className="font-mono text-[10px] font-bold uppercase text-ink-soft sm:text-[11px]">Biaya &amp; Akun</dt>
+              <dd className="mt-1 break-words font-display text-lg font-bold text-vermilion sm:text-2xl">100% Gratis</dd>
             </div>
           </dl>
         </div>

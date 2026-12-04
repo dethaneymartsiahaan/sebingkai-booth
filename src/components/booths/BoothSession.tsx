@@ -67,7 +67,7 @@ function RemoteVideo({ stream, onElement }: { stream: MediaStream; onElement: (e
     const el = ref.current;
     if (!el) return;
     el.srcObject = stream;
-    void el.play().catch(() => {});
+    void el.play().catch(() => { });
     onElement(el);
     return () => onElement(null);
   }, [stream, onElement]);
@@ -131,9 +131,8 @@ function PickerItem({
     >
       <span
         style={style}
-        className={`flex items-center justify-center overflow-hidden rounded-full border bg-paper bg-cover bg-center text-ink transition-all ${
-          selected ? "h-12 w-12 border-vermilion ring-3 ring-vermilion/40" : "h-10 w-10 border-ink/25 hover:border-ink"
-        }`}
+        className={`flex items-center justify-center overflow-hidden rounded-full border bg-paper bg-cover bg-center text-ink transition-all ${selected ? "h-12 w-12 border-vermilion ring-3 ring-vermilion/40" : "h-10 w-10 border-ink/25 hover:border-ink"
+          }`}
       >
         {children}
       </span>
@@ -386,7 +385,7 @@ export function BoothSession({
       if (cancelled) return;
       renderedRef.current = canvas;
       setPreviewUrl(canvas.toDataURL("image/png"));
-    })().catch(() => {});
+    })().catch(() => { });
     return () => {
       cancelled = true;
     };
@@ -425,7 +424,7 @@ export function BoothSession({
 
   const inviteLink = () => `${window.location.origin}/booths?code=${roomCode}`;
   const copyCode = () => {
-    void navigator.clipboard?.writeText(roomCode).catch(() => {});
+    void navigator.clipboard?.writeText(roomCode).catch(() => { });
     setCopied("code");
     setTimeout(() => setCopied(null), 2000);
   };
@@ -439,7 +438,7 @@ export function BoothSession({
     } catch {
       return;
     }
-    void navigator.clipboard?.writeText(url).catch(() => {});
+    void navigator.clipboard?.writeText(url).catch(() => { });
     setCopied("link");
     setTimeout(() => setCopied(null), 2000);
   };
@@ -500,9 +499,8 @@ export function BoothSession({
                         {STATUS_ORDER.map((s, i) => (
                           <span
                             key={s}
-                            className={`h-2 w-2 rounded-full ${
-                              i <= STATUS_ORDER.indexOf(status) ? "bg-pink-pop" : "bg-paper/30"
-                            } ${s === status && status !== "ready" ? "animate-pulse" : ""}`}
+                            className={`h-2 w-2 rounded-full ${i <= STATUS_ORDER.indexOf(status) ? "bg-pink-pop" : "bg-paper/30"
+                              } ${s === status && status !== "ready" ? "animate-pulse" : ""}`}
                           />
                         ))}
                       </span>
@@ -534,9 +532,8 @@ export function BoothSession({
                         type="button"
                         onClick={() => setZoom(z)}
                         aria-pressed={zoom === z}
-                        className={`cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                          zoom === z ? "bg-surface text-ink" : "text-paper"
-                        }`}
+                        className={`cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-bold ${zoom === z ? "bg-surface text-ink" : "text-paper"
+                          }`}
                       >
                         {z}x
                       </button>
@@ -548,7 +545,7 @@ export function BoothSession({
           </div>
 
           {mode !== "solo" && !roomFull && (
-            <div className="mt-4 flex flex-col justify-between gap-3 rounded-2xl border border-ink/25 bg-surface p-4 shadow-brutal sm:flex-row sm:items-center">
+            <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3 rounded-2xl border border-ink/25 bg-surface p-4 shadow-brutal sm:flex sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-vermilion" />
@@ -556,11 +553,11 @@ export function BoothSession({
                 </div>
                 <p className="mt-1 text-[11px] font-bold text-ink-soft">Privat &amp; aman · Hanya lewat undangan</p>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
                 <button
                   type="button"
                   onClick={copyCode}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-ink/25 bg-paper px-3.5 py-2 text-xs font-extrabold text-ink hover:bg-paper-warm"
+                  className="inline-flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-ink/25 bg-paper px-2 py-2 text-[11px] font-extrabold text-ink hover:bg-paper-warm sm:px-3.5 sm:text-xs"
                 >
                   {copied === "code" ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
                   <span>Kode bilik: {roomCode}</span>
@@ -568,7 +565,7 @@ export function BoothSession({
                 <button
                   type="button"
                   onClick={shareLink}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-ink/25 bg-vermilion px-4 py-2 text-xs font-extrabold text-paper"
+                  className="inline-flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-ink/25 bg-vermilion px-2 py-2 text-[11px] font-extrabold text-paper sm:px-4 sm:text-xs"
                 >
                   <Share2 size={14} aria-hidden="true" />
                   <span>{copied === "link" ? "Link tersalin!" : "Bagikan link undangan"}</span>
@@ -622,9 +619,8 @@ export function BoothSession({
                   disabled={phase !== "camera"}
                   onClick={() => setTray((t) => (t === b.id ? null : b.id))}
                   aria-expanded={tray === b.id}
-                  className={`flex cursor-pointer flex-col items-center gap-1 text-[11px] font-bold disabled:opacity-40 ${
-                    tray === b.id ? "text-vermilion" : "text-ink"
-                  }`}
+                  className={`flex cursor-pointer flex-col items-center gap-1 text-[11px] font-bold disabled:opacity-40 ${tray === b.id ? "text-vermilion" : "text-ink"
+                    }`}
                 >
                   <span className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/25 bg-surface shadow-brutal-sm">
                     {b.icon}
@@ -634,16 +630,15 @@ export function BoothSession({
               ))}
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
               {mode !== "solo" ? (
                 <button
                   type="button"
                   onClick={() => void room.setMic(!room.micOn)}
                   aria-label={room.micOn ? "Bisukan mikrofon" : "Nyalakan mikrofon"}
                   aria-pressed={room.micOn}
-                  className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-xl border border-ink/25 shadow-brutal-sm ${
-                    room.micOn ? "bg-mint-pop text-ink" : "bg-surface text-ink"
-                  }`}
+                  className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-xl border border-ink/25 shadow-brutal-sm ${room.micOn ? "bg-mint-pop text-ink" : "bg-surface text-ink"
+                    }`}
                 >
                   {room.micOn ? <Mic size={18} aria-hidden="true" /> : <MicOff size={18} aria-hidden="true" />}
                 </button>
@@ -655,7 +650,7 @@ export function BoothSession({
                 type="button"
                 onClick={handleCapture}
                 disabled={!canCapture}
-                className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-ink/25 bg-ink px-8 py-3.5 text-sm font-extrabold uppercase tracking-wider text-paper shadow-brutal disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex cursor-pointer items-center gap-2 rounded-xl border border-ink/25 bg-ink px-5 py-3.5 text-xs font-extrabold uppercase tracking-wider text-paper shadow-brutal disabled:cursor-not-allowed disabled:opacity-50 sm:gap-2.5 sm:px-8 sm:text-sm"
               >
                 <Camera size={18} aria-hidden="true" />
                 <span>{phase === "shooting" ? "Memotret…" : "Capture"}</span>
@@ -725,9 +720,8 @@ export function BoothSession({
                       type="button"
                       onClick={() => onSelectTemplate(t.id)}
                       aria-pressed={selected}
-                      className={`flex w-20 shrink-0 cursor-pointer flex-col items-center gap-1.5 rounded-xl border p-2 ${
-                        selected ? "border-vermilion bg-surface ring-3 ring-vermilion/40" : "border-ink/25 bg-surface"
-                      }`}
+                      className={`flex w-20 shrink-0 cursor-pointer flex-col items-center gap-1.5 rounded-xl border p-2 ${selected ? "border-vermilion bg-surface ring-3 ring-vermilion/40" : "border-ink/25 bg-surface"
+                        }`}
                     >
                       <span
                         className="flex h-16 w-10 flex-col gap-0.5 rounded-sm border-2 p-0.5"
@@ -769,11 +763,11 @@ export function BoothSession({
               </label>
             </div>
 
-            <div className="flex flex-wrap gap-3 border-t border-ink/25 pt-5">
+            <div className="grid grid-cols-3 gap-2 border-t border-ink/25 pt-5 sm:flex sm:flex-wrap sm:gap-3">
               <button
                 type="button"
                 onClick={handleRetake}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-ink/25 bg-surface px-5 py-3 text-xs font-extrabold uppercase text-ink"
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-ink/25 bg-surface px-2 py-3 text-xs font-extrabold uppercase text-ink sm:gap-2 sm:px-5"
               >
                 <RotateCcw size={15} aria-hidden="true" /> Retake
               </button>
@@ -781,7 +775,7 @@ export function BoothSession({
                 type="button"
                 onClick={() => void handleSave()}
                 disabled={!previewUrl}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-ink/25 bg-ink px-6 py-3 text-xs font-extrabold uppercase text-paper disabled:opacity-50"
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-ink/25 bg-ink px-2 py-3 text-xs font-extrabold uppercase text-paper disabled:opacity-50 sm:gap-2 sm:px-5"
               >
                 <Download size={15} aria-hidden="true" /> Save
               </button>
@@ -789,7 +783,7 @@ export function BoothSession({
                 type="button"
                 onClick={() => void handleShare()}
                 disabled={!previewUrl}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-ink/25 bg-vermilion px-6 py-3 text-xs font-extrabold uppercase text-paper disabled:opacity-50"
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-ink/25 bg-vermilion px-2 py-3 text-xs font-extrabold uppercase text-paper disabled:opacity-50 sm:gap-2 sm:px-5"
               >
                 <Share2 size={15} aria-hidden="true" /> Share
               </button>

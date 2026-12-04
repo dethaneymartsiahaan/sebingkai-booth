@@ -1,5 +1,5 @@
 import type { BoothTemplate } from "../templatesData";
-import { PERSON_LABELS, type BoothPlan } from "../boothLayout";
+import type { BoothPlan } from "../boothLayout";
 import type { CapturedPhoto } from "./types";
 
 const FONT = '"Geist", system-ui, sans-serif';
@@ -238,9 +238,6 @@ export async function renderTemplateFrame(
   ctx.save();
   ctx.fillStyle = t.frameText; ctx.font = `700 18px ${FONT}`; ctx.textBaseline = "middle"; ctx.textAlign = "left";
   pill(ctx, t.name.toUpperCase(), pad, header / 2 + 6, t.badgeBg, t.badgeText, 20, "left");
-  ctx.textAlign = "right"; ctx.fillStyle = t.frameText;
-  ctx.font = `800 18px ${FONT}`;
-  ctx.fillText(plan.people > 1 ? `${plan.people} ORANG` : "SOLO", W - pad, header / 2 + 6);
   ctx.restore();
 
   // Cells
@@ -255,9 +252,6 @@ export async function renderTemplateFrame(
     ctx.restore();
     const img = imgs[i];
     if (img) drawCover(ctx, img, x, y, cellW, cellH, t.filterCss);
-    if (plan.people > 1) {
-      pill(ctx, PERSON_LABELS[slot.person] ?? "", x + 10, y + cellH - 22, t.badgeBg, t.badgeText, 14, "left");
-    }
   });
 
   // Footer: caption, date, brand

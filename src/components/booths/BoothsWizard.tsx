@@ -1,6 +1,18 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useBlocker } from "@tanstack/react-router";
 import { Check, LockKeyhole, Star, User } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { shouldConfirmBoothExit } from "@/lib/booth/exitGuard";
 import { type BoothTemplate } from "@/lib/templatesData";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { templatesQuery } from "@/lib/templatesQuery";
@@ -53,14 +65,13 @@ function FramePreview({ tpl, people }: { tpl: BoothTemplate; people: PeopleCount
       className={`${width} rounded-md border-2 p-2`}
       style={{ backgroundColor: tpl.frameBg, borderColor: tpl.frameBorder, color: tpl.frameText }}
     >
-      <div className="mb-1.5 flex items-center justify-between gap-1">
+      <div className="mb-1.5 flex items-center gap-1">
         <span
           className="truncate rounded-full px-1.5 py-px text-[8px] font-extrabold uppercase"
           style={{ backgroundColor: tpl.badgeBg, color: tpl.badgeText }}
         >
           {tpl.name}
         </span>
-        <span className="text-[8px] font-bold">{people > 1 ? `${people}P` : "SOLO"}</span>
       </div>
       <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${plan.cols}, minmax(0, 1fr))` }}>
         {plan.slots.map((slot, idx) => (
@@ -76,14 +87,6 @@ function FramePreview({ tpl, people }: { tpl: BoothTemplate; people: PeopleCount
               className="absolute inset-0 h-full w-full object-cover"
               style={{ filter: tpl.filterCss || undefined }}
             />
-            {people > 1 && (
-              <span
-                className="absolute bottom-0.5 left-0.5 rounded-full px-1 text-[7px] font-extrabold"
-                style={{ backgroundColor: tpl.badgeBg, color: tpl.badgeText }}
-              >
-                {slot.person + 1}
-              </span>
-            )}
           </div>
         ))}
       </div>
@@ -122,6 +125,7 @@ export function BoothsWizard({
   );
   const [joinCodeInput, setJoinCodeInput] = useState("");
   const [joinFeedback, setJoinFeedback] = useState<string | null>(null);
+  const [pendingStep, setPendingStep] = useState<WizardStep | null>(null);
 
   // Step 02: Style state
   const [styleTab, setStyleTab] = useState<"strips" | "instant">(() => {
@@ -151,6 +155,12 @@ export function BoothsWizard({
 
   const roomCode = guestCode ?? hostCode;
   const inRoom = guestCode !== null || (mode !== "solo" && step >= 2);
+  const exitGuardActive = shouldConfirmBoothExit(step, guestCode !== null);
+  const exitBlocker = useBlocker({
+    shouldBlockFn: useCallback(() => exitGuardActive, [exitGuardActive]),
+    enableBeforeUnload: exitGuardActive,
+    withResolver: true,
+  });
   const stageNow: PeerStage = knocking ? "knocking" : step === 3 ? myStage : "style";
   const plan = planBoothLayout(selectedTemplate.layout, people);
   const poseTotal = plan.slots.length;
@@ -164,6 +174,10 @@ export function BoothsWizard({
     bgAt: bg.at,
     designs: myDesigns,
   });
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [step]);
 
   useEffect(() => {
     const out: BoothTemplate[] = [];
@@ -203,6 +217,31 @@ export function BoothsWizard({
   const leaveRoom = () => {
     setGuestCode(null);
     setKnocking(false);
+  };
+
+  const goToStep = (next: WizardStep) => {
+    if (next === step) return;
+    if (next < step && exitGuardActive) {
+      setPendingStep(next);
+      return;
+    }
+    if (next === 1) leaveRoom();
+    setStep(next);
+  };
+
+  const cancelExit = () => {
+    setPendingStep(null);
+    if (exitBlocker.status === "blocked") exitBlocker.reset();
+  };
+
+  const confirmExit = () => {
+    if (pendingStep !== null) {
+      if (pendingStep === 1) leaveRoom();
+      setStep(pendingStep);
+      setPendingStep(null);
+      return;
+    }
+    if (exitBlocker.status === "blocked") exitBlocker.proceed();
   };
 
   const filteredTemplates = templates.filter((t) =>
@@ -245,46 +284,44 @@ export function BoothsWizard({
   };
 
   return (
-    <div className="min-h-[calc(100vh-72px)] bg-grid-paper py-8 sm:py-12">
+    <div className="min-h-[calc(100vh-72px)] bg-grid-paper py-6 sm:py-12">
       <div className="mx-auto max-w-5xl px-4 sm:px-8">
         {/* Top 3-Step Pill Stepper: 01 Booth — 02 Style — 03 Snap & Download */}
         <div
           role="navigation"
           aria-label="Langkah sesi photobooth"
-          className="mb-10 flex items-center justify-center gap-2 sm:gap-4"
+          className="mb-7 flex items-center justify-center gap-1.5 sm:mb-10 sm:gap-4"
         >
           {[
-            { num: 1 as WizardStep, label: "01 Booth" },
-            { num: 2 as WizardStep, label: "02 Style" },
-            { num: 3 as WizardStep, label: "03 Snap & Download" },
+            { num: 1 as WizardStep, label: "01 Booth", shortLabel: "01 Booth" },
+            { num: 2 as WizardStep, label: "02 Style", shortLabel: "02 Style" },
+            { num: 3 as WizardStep, label: "03 Snap & Download", shortLabel: "03 Hasil" },
           ].map((item, idx) => {
             const isCurrent = step === item.num;
             const isDone = step > item.num;
             return (
-              <div key={item.num} className="flex items-center gap-2 sm:gap-4">
+              <div key={item.num} className="flex items-center gap-1.5 sm:gap-4">
                 <button
                   type="button"
                   onClick={() => {
-                    if (knocking) return;
-                    if (item.num === 1) leaveRoom();
-                    setStep(item.num);
+                    if (!knocking) goToStep(item.num);
                   }}
                   aria-current={isCurrent ? "step" : undefined}
-                  className={`inline-flex items-center gap-1.5 rounded-full border border-ink/25 px-4 py-1.5 font-mono text-xs font-extrabold transition-all cursor-pointer ${
-                    isCurrent
+                  className={`inline-flex items-center gap-1 rounded-full border border-ink/25 px-2.5 py-1.5 font-mono text-[10px] font-extrabold whitespace-nowrap transition-all cursor-pointer sm:gap-1.5 sm:px-4 sm:text-xs ${isCurrent
                       ? "bg-ink text-paper shadow-brutal-sm"
                       : isDone
                         ? "bg-surface text-ink"
                         : "bg-surface text-ink-soft hover:text-ink"
-                  }`}
+                    }`}
                 >
                   {isDone && <Check size={13} aria-hidden="true" className="text-vermilion" />}
-                  {item.label}
+                  <span className="sm:hidden">{item.shortLabel}</span>
+                  <span className="hidden sm:inline">{item.label}</span>
                 </button>
                 {idx < 2 && (
                   <span
                     aria-hidden="true"
-                    className="h-0.5 w-6 bg-ink sm:w-10"
+                    className="h-0.5 w-3 bg-ink sm:w-10"
                   />
                 )}
               </div>
@@ -298,7 +335,7 @@ export function BoothsWizard({
         {step === 1 && (
           <div>
             <div className="text-center">
-              <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+              <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl">
                 Pilih bilik foto{" "}
                 <span className="italic font-bold text-vermilion">
                   online-mu
@@ -310,7 +347,7 @@ export function BoothsWizard({
             </div>
 
             {/* 3 Mode Cards: Solo, Duo (Popular), Squad */}
-            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div className="mt-7 grid grid-cols-1 gap-4 sm:mt-10 sm:gap-6 md:grid-cols-3">
               {/* Solo Booth */}
               <button
                 type="button"
@@ -460,7 +497,7 @@ export function BoothsWizard({
         {step === 2 && (
           <div>
             <div className="text-center">
-              <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+              <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl">
                 Pilih gaya{" "}
                 <span className="italic font-bold text-vermilion">
                   bingkaimu
@@ -482,11 +519,10 @@ export function BoothsWizard({
                     );
                     if (first) setSelectedTemplateId(first.id);
                   }}
-                  className={`px-5 py-2 font-mono text-xs font-extrabold uppercase cursor-pointer ${
-                    styleTab === "strips"
+                  className={`px-5 py-2 font-mono text-xs font-extrabold uppercase cursor-pointer ${styleTab === "strips"
                       ? "bg-ink text-paper"
                       : "text-ink hover:bg-paper"
-                  }`}
+                    }`}
                 >
                   Photo Strips
                 </button>
@@ -499,11 +535,10 @@ export function BoothsWizard({
                     );
                     if (first) setSelectedTemplateId(first.id);
                   }}
-                  className={`px-5 py-2 font-mono text-xs font-extrabold uppercase cursor-pointer ${
-                    styleTab === "instant"
+                  className={`px-5 py-2 font-mono text-xs font-extrabold uppercase cursor-pointer ${styleTab === "instant"
                       ? "bg-ink text-paper"
                       : "text-ink hover:bg-paper"
-                  }`}
+                    }`}
                 >
                   Instant Frames
                 </button>
@@ -511,7 +546,7 @@ export function BoothsWizard({
             </div>
 
             {/* Carousel Strip Selector */}
-            <div className="mt-10 flex items-center justify-center gap-3 sm:gap-6">
+            <div className="mt-7 flex w-full items-center justify-center gap-2 sm:mt-10 sm:gap-6">
               <button
                 type="button"
                 onClick={() => cycleTemplate(-1)}
@@ -521,7 +556,7 @@ export function BoothsWizard({
                 &lsaquo;
               </button>
 
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 sm:items-center">
+              <div className="grid min-w-0 flex-1 grid-cols-1 gap-5 sm:grid-cols-3 sm:items-center">
                 {(() => {
                   const list = filteredTemplates;
                   const n = list.length;
@@ -535,11 +570,10 @@ export function BoothsWizard({
                       key={tpl.id}
                       type="button"
                       onClick={() => setSelectedTemplateId(tpl.id)}
-                      className={`relative flex flex-col items-center border border-ink/25 bg-surface p-4 transition-all cursor-pointer ${
-                        isSelected
-                          ? "scale-105 shadow-brutal-lg ring-3 ring-vermilion"
-                          : "opacity-85 hover:opacity-100 shadow-brutal-sm"
-                      }`}
+                      className={`relative flex-col items-center border border-ink/25 bg-surface p-3 transition-all cursor-pointer sm:p-4 ${isSelected
+                          ? "flex shadow-brutal-lg ring-3 ring-vermilion sm:scale-105"
+                          : "hidden opacity-85 hover:opacity-100 shadow-brutal-sm sm:flex"
+                        }`}
                     >
                       {tpl.isNew && (
                         <span className="absolute -right-2 -top-3 border border-ink/25 bg-vermilion px-2 py-0.5 font-mono text-[10px] font-black uppercase text-paper">
@@ -586,9 +620,8 @@ export function BoothsWizard({
                       type="button"
                       onClick={() => setSquadSize(n)}
                       aria-pressed={squadSize === n}
-                      className={`rounded-full px-5 py-1.5 font-mono text-xs font-extrabold cursor-pointer ${
-                        squadSize === n ? "bg-ink text-paper" : "text-ink hover:bg-paper"
-                      }`}
+                      className={`rounded-full px-5 py-1.5 font-mono text-xs font-extrabold cursor-pointer ${squadSize === n ? "bg-ink text-paper" : "text-ink hover:bg-paper"
+                        }`}
                     >
                       {n} Orang
                     </button>
@@ -598,7 +631,7 @@ export function BoothsWizard({
             )}
 
             {/* Selected Style Summary & Continue */}
-            <div className="mt-8 flex flex-col items-center justify-between gap-4 border border-ink/25 bg-surface p-5 shadow-brutal sm:flex-row">
+            <div className="mt-7 flex flex-col items-center justify-between gap-4 border border-ink/25 bg-surface p-4 text-center shadow-brutal sm:mt-8 sm:flex-row sm:p-5 sm:text-left">
               <div>
                 <span className="font-mono text-xs font-bold uppercase text-vermilion">
                   GAYA TERPILIH · MODE {mode.toUpperCase()}
@@ -620,13 +653,10 @@ export function BoothsWizard({
                   </p>
                 )}
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex w-full flex-col items-stretch gap-2.5 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
                 <button
                   type="button"
-                  onClick={() => {
-                    leaveRoom();
-                    setStep(1);
-                  }}
+                  onClick={() => goToStep(1)}
                   className="border border-ink/25 bg-paper px-4 py-2.5 font-mono text-xs font-bold uppercase text-ink hover:bg-paper-warm cursor-pointer"
                 >
                   &larr; Ganti Bilik
@@ -657,6 +687,28 @@ export function BoothsWizard({
           />
         )}
       </div>
+
+      <AlertDialog
+        open={pendingStep !== null || exitBlocker.status === "blocked"}
+        onOpenChange={(open) => { if (!open) cancelExit(); }}
+      >
+        <AlertDialogContent className="w-[calc(100%-2rem)] rounded-3xl border-ink/25 bg-surface text-ink">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-display text-2xl text-ink">
+              {pendingStep === 2 ? "Kembali ke pilihan gaya?" : "Yakin mau keluar dari bilik?"}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-ink-soft">
+              Sesi kamera akan dihentikan dan foto yang belum disimpan bisa hilang.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="gap-2 sm:space-x-0">
+            <AlertDialogCancel className="mt-0 border-ink/25 bg-surface text-ink">Tetap di bilik</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmExit} className="bg-vermilion text-on-accent">
+              {pendingStep === 2 ? "Ya, kembali" : "Ya, keluar"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

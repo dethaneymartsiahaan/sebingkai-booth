@@ -350,9 +350,9 @@ export function FaceRunnerGame() {
       </section>
 
       <section className="min-w-0 rounded-3xl border border-ink/15 bg-surface p-4 shadow-brutal-sm sm:p-5">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="font-display text-xl font-semibold text-ink">2. Mulai lari</h2>
-          <div className="flex gap-2 font-mono text-sm">
+          <div className="flex flex-wrap gap-1.5 font-mono text-xs sm:gap-2 sm:text-sm">
             <span className="rounded-full bg-ink px-3 py-1 text-paper" data-testid="runner-score">{String(score).padStart(5, "0")}</span>
             <button type="button" onClick={toggleMute} aria-label={mute ? "Nyalakan suara" : "Matikan suara"} className="rounded-full border border-ink/20 px-3 py-1 text-ink">{mute ? "🔇" : "🔊"}</button>
             <span className="rounded-full bg-ochre px-3 py-1 text-ink">TOP {String(best).padStart(5, "0")}</span>
@@ -366,19 +366,19 @@ export function FaceRunnerGame() {
             className="block aspect-[900/320] w-full cursor-pointer touch-none select-none"
           />
           {phase !== "playing" && (
-            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-paper/40 text-center backdrop-blur-[2px]">
-              <p className="font-display text-3xl font-semibold text-ink sm:text-4xl">
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 bg-paper/40 p-2 text-center backdrop-blur-[2px] sm:gap-2">
+              <p className="font-display text-xl font-semibold text-ink sm:text-4xl">
                 {phase === "over" ? "Wajahmu tersandung!" : face ? "Siap lari?" : "Main tanpa wajah?"}
               </p>
               {phase === "over" && <p className="text-ink-soft">Skor {score}{score >= best && score > 0 ? " · rekor baru!" : ""}</p>}
               <button
                 type="button"
                 onClick={action}
-                className="pointer-events-auto mt-2 rounded-full bg-vermilion px-6 py-2.5 font-semibold text-on-accent transition hover:-translate-y-0.5"
+                className="pointer-events-auto mt-1 rounded-full bg-vermilion px-5 py-1.5 text-sm font-semibold text-on-accent transition hover:-translate-y-0.5 sm:mt-2 sm:px-6 sm:py-2.5 sm:text-base"
               >
                 {phase === "over" ? "Main lagi" : "Mulai"}
               </button>
-              <p className="text-xs text-ink-soft">atau tekan Spasi</p>
+              <p className="hidden text-xs text-ink-soft sm:block">atau tekan Spasi</p>
             </div>
           )}
         </div>
